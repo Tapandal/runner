@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#f4f3ee"><title>Puzzle Chain</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--surface-2:#ffffff;--page:#f4f3ee;--bg-neutral:#eeede8;--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.25);--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#888780;--bg-accent:#e6f1fb;--text-accent:#185fa5;--border-accent:#85b7eb;--fill-accent:#378add;--bg-success:#eaf3de;--text-success:#3b6d11;--border-success:#97c459;--bg-danger:#fcebeb;--text-danger:#a32d2d;--border-danger:#f09595;--bg-warning:#faeeda;--text-warning:#854f0b;--bg-pro:#eeedfe;--text-pro:#534ab7;--radius:8px;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--surface-2:#262624;--page:#1a1a19;--bg-neutral:#333331;--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.28);--text-primary:#efefea;--text-secondary:#b4b2a9;--text-muted:#888780;--bg-accent:#0c447c;--text-accent:#b5d4f4;--border-accent:#378add;--bg-success:#27500a;--text-success:#c0dd97;--border-success:#639922;--bg-danger:#501313;--text-danger:#f7c1c1;--border-danger:#a32d2d;--bg-warning:#412402;--text-warning:#fac775;--bg-pro:#26215c;--text-pro:#cecbf6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+#wrap{max-width:430px;margin:0 auto;height:100vh;height:100dvh;padding:6px;display:flex}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface-2);border:0.5px solid var(--border);border-radius:16px;padding:12px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font:inherit;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:0 12px;min-height:36px;cursor:pointer;touch-action:manipulation;user-select:none}
+button:active{transform:scale(.98)}
+input,select{font:inherit;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);height:36px;padding:0 10px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--fill-accent)}
+p{margin:0}
+
+body{background:linear-gradient(160deg,#eef2ff,#fdf2f8 55%,#fff7ed) fixed}
+#app{background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 92%,transparent);box-shadow:0 10px 40px rgba(90,80,200,.14);border:0.5px solid rgba(120,110,220,.18);border-radius:22px}
+#hdr>span{background:var(--bg-neutral);border-radius:999px;padding:5px 11px}
+button{border-radius:12px;transition:transform .12s,box-shadow .12s,background .2s}
+button[data-i]{border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+button[data-i]:active{transform:scale(.93)}
+#nav button{border:0;border-radius:14px}
+#screen{animation:fup .35s ease both}
+#bd>div,#nt>div{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.ttl{font-size:26px;font-weight:700;background:linear-gradient(90deg,#5b8def,#8a63e8,#e86fb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.flt{animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-6px)}}
+@keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+#cel{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(10,10,25,.82);animation:fup .3s}
+#cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celc{position:relative;max-width:360px;width:88%;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--surface-2);border-radius:22px;padding:20px 18px;text-align:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.celi{width:72px;height:72px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff;background:linear-gradient(135deg,#f6b73c,#e8590c);box-shadow:0 0 0 6px rgba(246,183,60,.25),0 0 30px rgba(246,183,60,.6)}
+.celt{font-size:24px;font-weight:700}
+.cels{color:var(--text-secondary);font-size:14px;margin:4px 0 12px}
+.celn,.celb{text-align:left;font-size:13px;line-height:1.55;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.celn{background:var(--bg-accent);color:var(--text-accent)}
+.celb{background:var(--bg-pro);color:var(--text-pro)}
+#celx{width:100%;min-height:46px;margin-top:6px;background:linear-gradient(135deg,#5b8def,#8a63e8);color:#fff;border:0;font-weight:600;font-size:16px}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(160deg,#12121f,#1d1633 60%,#1a1220) fixed}#app{box-shadow:0 10px 40px rgba(0,0,0,.5)}}
+
+#hdr{order:-3}
+#nav{order:-2;margin:0 0 8px!important;border-top:0!important;padding:0 0 8px!important;border-bottom:0.5px solid var(--border)}
+#screen{padding-bottom:64px!important}
+</style></head><body>
+<div id="wrap"><h2 class="sr-only">Puzzle Chain</h2><div id="app"></div></div>
+<script>
+const P=['#7F77DD','#1D9E75','#D85A30','#378ADD','#D4537E','#BA7517'];
+const SH=['circle','square','triangle','diamond'];
+const NAMES=Array(8).fill('Practice bot');
+const HUES=[0,45,140,200,270,320];
+const FAM=['odd','pat','logic','shade','mem','seq','sym','cmp'];
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a[R(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function S(sh,c,size=40,rot=0){const h=size/2;let el;
+if(sh==='circle')el='<circle cx="28" cy="28" r="'+h+'" fill="'+c+'"/>';
+else if(sh==='square')el='<rect x="'+(28-h)+'" y="'+(28-h)+'" width="'+size+'" height="'+size+'" rx="4" fill="'+c+'"/>';
+else if(sh==='triangle')el='<polygon points="28,'+(28-h)+' '+(28+h)+','+(28+h)+' '+(28-h)+','+(28+h)+'" fill="'+c+'"/>';
+else el='<polygon points="28,'+(28-h)+' '+(28+h)+',28 28,'+(28+h)+' '+(28-h)+',28" fill="'+c+'"/>';
+return '<svg viewBox="0 0 56 56" width="100%" height="100%" style="display:block"><g transform="rotate('+rot+' 28 28)">'+el+'</g></svg>'}
+function dots(n,c){let d='';for(let i=0;i<n;i++)d+='<circle cx="'+(12+16*(i%3))+'" cy="'+(18+20*Math.floor(i/3))+'" r="6" fill="'+c+'"/>';return '<svg viewBox="0 0 56 56" width="100%" height="100%" style="display:block">'+d+'</svg>'}
+const box=(h,w=46)=>'<div style="width:'+w+'px;height:'+w+'px;flex:none">'+h+'</div>';
+const qbox='<div style="width:46px;height:46px;flex:none;border:1.5px dashed var(--border-strong);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:20px">?</div>';
+const nbox=n=>'<div style="min-width:46px;height:46px;padding:0 8px;border:0.5px solid var(--border-strong);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-weight:500">'+n+'</div>';
+const row=i=>'<div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap">'+i.join('')+'</div>';
+const txt=t=>'<span style="font-size:22px;font-weight:500;white-space:nowrap">'+t+'</span>';
+function numOpts(ans){const s=new Set([ans]);let g=0;while(s.size<4&&g++<80){const v=ans+pick([-4,-3,-2,-1,1,2,3,4,5]);if(v>0)s.add(v)}return shuf(Array.from(s)).map(v=>({h:txt(v),t:1,ok:v===ans?1:0}))}
+function gOdd(L){const sh=pick(SH),c=pick(P);const k=pick(L<3?['shape']:L<6?['shape','color']:['shape','color','rot']);let m=S(sh,c),o,why;
+if(k==='shape'){o=S(pick(SH.filter(x=>x!==sh)),c);why='Three shapes matched. One had a different shape.'}
+else if(k==='color'){o=S(sh,pick(P.filter(x=>x!==c)));why='The shapes were the same, but one had a different color.'}
+else{m=S('triangle',c);o=S('triangle',c,40,180);why='One triangle was flipped upside down.'}
+return{type:'Odd one out',why,prompt:"Tap the one that doesn't match",stage:'',opts:shuf([{h:m},{h:m},{h:m},{h:o,ok:1}])}}
+function gPat(L){const k=pick(['color','grow','rot','count']);const sh=pick(SH),c=pick(P);
+const mk=(items,opts,why)=>({type:'Pattern',why,prompt:'What comes next?',stage:row(items.concat([qbox])),opts});
+if(k==='color'){const cs=shuf(P);const cy=L<4?2:L<8?3:4;const cyc=cs.slice(0,cy);const n=cy===2?4:cy+2;const seq=[];for(let i=0;i<n;i++)seq.push(cyc[i%cy]);const a=cyc[n%cy];
+return mk(seq.map(x=>box(S(sh,x))),shuf([a].concat(cs.filter(x=>x!==a).slice(0,3))).map(x=>({h:S(sh,x),ok:x===a?1:0})),'The colors repeat in a fixed cycle.')}
+if(k==='grow')return mk([12,20,28,36].map(s=>box(S(sh,c,s))),shuf([44,36,28,52]).map(s=>({h:S(sh,c,s),ok:s===44?1:0})),'Each shape grew by the same amount.');
+if(k==='rot')return mk([0,90,180].map(r=>box(S('triangle',c,40,r))),shuf([0,90,180,270]).map(r=>({h:S('triangle',c,40,r),ok:r===270?1:0})),'The triangle turned a quarter turn each time.');
+const st=L<5?1:2;const ans=st+3;
+return mk([st,st+1,st+2].map(n=>box(dots(n,c))),shuf([ans,ans-2,ans+1,ans+2]).map(n=>({h:dots(n,c),ok:n===ans?1:0})),'One more dot each time.')}
+function gLogic(L){const k=pick(['count','max','odd']);
+if(k==='count'){const big=L>=6,nc=big?4:3,cols=big?4:3,tot=big?12:9;const cs=shuf(P).slice(0,nc),t=cs[0],n=2+R(4+Math.floor(L/3));let cells=[];for(let i=0;i<n;i++)cells.push(t);while(cells.length<tot)cells.push(pick(cs.slice(1)));cells=shuf(cells);
+return{type:'Quick logic',why:'There were '+n+' of that color.',prompt:'How many <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+t+';vertical-align:-3px"></span> are there?',stage:'<div style="display:grid;grid-template-columns:repeat('+cols+',40px);gap:6px;justify-content:center">'+cells.map(x=>box(S('circle',x,36),40)).join('')+'</div>',opts:numOpts(n)}}
+if(k==='max'){const m=5+L;for(;;){const ex=[];for(let i=0;i<4;i++){const t=R(L<4?1:L<7?2:3);let a,b,v,s;if(t===0){a=1+R(m);b=1+R(m);v=a+b;s=a+' + '+b}else if(t===1){a=2+R(3+Math.floor(L/3));b=2+R(5);v=a*b;s=a+' × '+b}else{a=6+R(m+5);b=1+R(a-1);v=a-b;s=a+' − '+b}ex.push({v,s})}
+if(new Set(ex.map(e=>e.v)).size===4){const big=R(2)===0;const vs=ex.map(e=>e.v);const tv=big?Math.max.apply(null,vs):Math.min.apply(null,vs);
+return{type:'Quick logic',why:'The '+(big?'largest':'smallest')+' value was '+tv+'.',prompt:big?'Which is the biggest?':'Which is the smallest?',stage:'',opts:shuf(ex).map(e=>({h:txt(e.s),t:1,ok:e.v===tv?1:0}))}}}}
+if(L<5){const eg=R(2)===0;const set=new Set();while(set.size<3){const v=1+R(30);if((v%2===0)===eg)set.add(v)}let o;do{o=1+R(30)}while((o%2===0)===eg);
+return{type:'Quick logic',why:'Three numbers were '+(eg?'even':'odd')+'. One was not.',prompt:"Which number doesn't belong?",stage:'',opts:shuf(Array.from(set).map(v=>({h:txt(v),t:1})).concat([{h:txt(o),t:1,ok:1}]))}}
+const kk=pick([3,5,7]);const ms=new Set();while(ms.size<3)ms.add(kk*(2*R(5)+1));let o;do{o=2*R(30)+1}while(o%kk===0);
+return{type:'Quick logic',why:'Three numbers were multiples of '+kk+'.',prompt:"Which number doesn't belong?",stage:'',opts:shuf(Array.from(ms).map(v=>({h:txt(v),t:1})).concat([{h:txt(o),t:1,ok:1}]))}}
+function gShade(L,n,diff,cols){const h=HUES[R(6)];const oL=50+(R(2)?diff:-diff);const base='hsl('+h+',58%,50%)',odd='hsl('+h+',58%,'+oL+'%)';const oi=R(n);const opts=[];
+for(let i=0;i<n;i++)opts.push({h:'<div style="width:100%;height:100%;border-radius:8px;background:'+(i===oi?odd:base)+'"></div>',cell:1,ok:i===oi?1:0});
+return{type:'Shade hunt',why:'One tile was a slightly different brightness.',prompt:'Tap the odd shade',stage:'',opts,cols}}
+function gMem(L){const n=L<4?3:L<8?4:5;const cor=shuf(P).slice(0,n);const key=s=>s.join();const dot=x=>'<span style="display:block;width:18px;height:18px;border-radius:50%;background:'+x+'"></span>';const seq=s=>'<div style="display:flex;gap:5px">'+s.map(dot).join('')+'</div>';
+const seen=new Set([key(cor)]);const ds=[];let g=0;
+while(ds.length<3&&g++<100){const s=cor.slice();if(R(2)){const i=R(n),j=R(n);if(i===j)continue;const t=s[i];s[i]=s[j];s[j]=t}else{const i=R(n);const free=P.filter(x=>cor.indexOf(x)<0);s[i]=pick(free)}if(!seen.has(key(s))){seen.add(key(s));ds.push(s)}}
+return{type:'Memory flash',why:'The colors appeared in that exact order.',prompt:'Remember the order',stage:row(cor.map(x=>box(S('circle',x,40),44))),flash:1,opts:shuf([{h:seq(cor),t:1,ok:1}].concat(ds.map(s=>({h:seq(s),t:1}))))}}
+function gSeq(L){const k=L<3?'add':L<6?pick(['add','mul']):L<8?pick(['sq','alt','mul']):pick(['fib','alt','sq']);let s,ans,why;
+if(k==='add'){const a=1+R(9),d=2+R(8);s=[a,a+d,a+2*d,a+3*d];ans=a+4*d;why='It adds '+d+' each time.'}
+else if(k==='mul'){const a=1+R(3),m=2+R(2);s=[a,a*m,a*m*m,a*m*m*m];ans=a*m*m*m*m;why='It multiplies by '+m+' each time.'}
+else if(k==='sq'){const o=1+R(3);s=[1,2,3,4].map(i=>(i+o)*(i+o));ans=(5+o)*(5+o);why='These are square numbers.'}
+else if(k==='alt'){const a=1+R(9),x=2+R(4),y=3+R(5);s=[a,a+x,a+x+y,a+2*x+y];ans=a+2*x+2*y;why='It alternates adding '+x+' and '+y+'.'}
+else{const a=1+R(3),b=1+R(4);s=[a,b,a+b,a+2*b];ans=2*a+3*b;why='Each number is the sum of the two before it.'}
+return{type:'Number sequence',why,prompt:'Which number comes next?',stage:row(s.map(nbox).concat([qbox])),opts:numOpts(ans)}}
+function gSym(L){const m=4+Math.floor(L/2);const a=1+R(m),b=1+R(m);const sy=(s,c)=>'<span style="display:inline-block;width:22px;height:22px;vertical-align:-5px">'+S(s,c,36)+'</span>';const A=sy('circle',P[0]),B=sy('square',P[1]);
+let l1,l2,q,ans;if(L<6){l1=A+' + '+A+' = '+2*a;l2=A+' + '+B+' = '+(a+b);q=B+' + '+B+' + '+A+' = ?';ans=2*b+a}else{l1=A+' + '+A+' + '+B+' = '+(2*a+b);l2=B+' + '+B+' = '+2*b;q=A+' + '+B+' + '+B+' + '+B+' = ?';ans=a+3*b}
+const ln=t=>'<div style="text-align:center;font-size:18px;margin-bottom:6px">'+t+'</div>';
+return{type:'Symbol math',why:'The circle was worth '+a+' and the square '+b+'.',prompt:'Work out the shapes',stage:ln(l1)+ln(l2)+ln(q),opts:numOpts(ans)}}
+function gCmp(L){const d=Math.max(1,6-Math.floor(L/2));const base=6+L;const n1=base+R(3);const n2=n1+(R(2)?d:-d);const c=pick(P);
+const cells=h=>shuf(Array.from({length:24},(_,i)=>i)).slice(0,h);const dr=(n,ox)=>cells(n).map(i=>'<circle cx="'+(ox+(i%8)*18+9)+'" cy="'+(Math.floor(i/8)*24+14)+'" r="5.5" fill="'+c+'"/>').join('');
+return{type:'More or less',why:'Left had '+n1+' dots and right had '+n2+'.',prompt:'Which side has more dots?',stage:'<svg viewBox="0 0 320 84" width="100%" style="display:block"><line x1="160" y1="4" x2="160" y2="80" stroke="var(--border-strong)" stroke-width="1"/>'+dr(n1,4)+dr(n2,172)+'</svg>',opts:[{h:txt('Left'),t:1,ok:n1>n2?1:0},{h:txt('Right'),t:1,ok:n2>n1?1:0}]}}
+function gLights(L){const lim=L>=10?330:L>=9?390:460;return{type:'Lights out',reflex:'lights',lim,why:'Lights out means go. You needed to react in under '+lim+' ms. Most people react in 200 to 300 ms.',prompt:'Tap the instant the lights go out',stage:'',opts:[]}}
+function gChase(L){const q=Math.max(L,8)-8;const n=8+q*2;const dur=Math.max(600,1100-q*150);return{type:'Light chase',reflex:'chase',n,dur,why:'You needed '+(n-2)+' of '+n+' lights before they moved.',prompt:'Tap each green light before it moves',stage:'',opts:[]}}
+function build(f,L){if(f==='lights')return gLights(L);if(f==='chase')return gChase(L);if(f==='odd')return gOdd(L);if(f==='pat')return gPat(L);if(f==='logic')return gLogic(L);if(f==='shade')return gShade(L,L<6?9:16,Math.max(5,20-Math.round(L*1.6)),L<6?3:4);if(f==='mem')return gMem(L);if(f==='seq')return gSeq(L);if(f==='sym')return gSym(L);return gCmp(L)}
+function hsh(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function rng(a){a=a>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function badgeSVG(seed,rar,px){const r=rng(seed),pk=a=>a[Math.floor(r()*a.length)];const c=pk(P),D='#2C2C2A',G='#EF9F27';
+const bg=pk(['c','r','h']);const body=bg==='c'?'<circle cx="50" cy="54" r="36" fill="'+c+'"/>':bg==='r'?'<rect x="15" y="19" width="70" height="70" rx="18" fill="'+c+'"/>':'<polygon points="50,16 82,34 82,72 50,90 18,72 18,34" fill="'+c+'"/>';
+const ey=pk([0,1,2]),mo=pk([0,1,2,3]);let f='';
+f+=ey===0?'<circle cx="38" cy="46" r="4.5" fill="'+D+'"/><circle cx="62" cy="46" r="4.5" fill="'+D+'"/>':ey===1?'<ellipse cx="38" cy="46" rx="5" ry="7" fill="'+D+'"/><ellipse cx="62" cy="46" rx="5" ry="7" fill="'+D+'"/>':'<path d="M31 48 Q38 40 45 48 M55 48 Q62 40 69 48" stroke="'+D+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+f+=mo===0?'<path d="M37 66 Q50 78 63 66" stroke="'+D+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>':mo===1?'<path d="M34 64 Q50 86 66 64 Z" fill="'+D+'"/>':mo===2?'<path d="M39 70 L61 70" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/>':'<circle cx="50" cy="69" r="5" fill="none" stroke="'+D+'" stroke-width="3.5"/>';
+let acc='';const kd=pk(['crown','glasses','bow']);
+if(rar!=='common'){const k=rar==='legendary'?'crown':kd;acc=k==='crown'?'<polygon points="32,24 36,10 44,18 50,8 56,18 64,10 68,24" fill="'+G+'" stroke="'+D+'" stroke-width="1.5"/>':k==='glasses'?'<circle cx="38" cy="46" r="10" fill="none" stroke="'+D+'" stroke-width="2.5"/><circle cx="62" cy="46" r="10" fill="none" stroke="'+D+'" stroke-width="2.5"/><path d="M48 46 L52 46" stroke="'+D+'" stroke-width="2.5"/>':'<polygon points="66,22 80,14 80,30" fill="#D4537E"/><polygon points="66,22 52,14 52,30" fill="#D4537E"/><circle cx="66" cy="22" r="3.5" fill="#993556"/>'}
+const ring=(rar==='epic'||rar==='legendary')?'<circle cx="50" cy="52" r="46" fill="none" stroke="'+G+'" stroke-width="3"/>':'';
+const sp=rar==='legendary'?'<path d="M8 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M84 80 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M88 26 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="'+G+'"/>':'';
+return '<svg viewBox="0 0 100 100" width="'+px+'" height="'+px+'" style="display:block">'+ring+body+f+acc+sp+'</svg>'}
+const RARC={common:'background:var(--bg-neutral);color:var(--text-secondary)',rare:'background:var(--bg-accent);color:var(--text-accent)',epic:'background:var(--bg-pro);color:var(--text-pro)',legendary:'background:var(--bg-warning);color:var(--text-warning)'};
+const pill=r=>'<span style="'+RARC[r]+';font-size:11px;padding:1px 8px;border-radius:var(--radius)">'+r+'</span>';
+const dt=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const BD={first_solve:['First solve','common'],streak5:['5 in a row','common'],streak10:['10 in a row','rare'],streak25:['25 in a row','epic'],rank_solver:['Rank: Solver','rare'],rank_sleuth:['Rank: Sleuth','epic'],rank_architect:['Rank: Architect','legendary'],first_block:['First block','rare'],boss:['Boss slayer','epic'],crown:['Crown taker','legendary'],hard:['Hard to crack','epic']};
+let shards=40,streak=0,best=0,solved=0,sinceChest=0,slots=0,skips=0,lvl=1,blocks=[],badges=[],serial=412,tab='play',ctx='play',tries=0,cur,locked=false,timer,tf=1,last='',tk=0,pv=50,intro=true,labB=null,noteT,crownWon=false,crownTip=0;
+const seen=new Set();
+let boss={st:'idle',tries:3,p:null,claimed:false};
+let bossProg=62;const bossEnd=Date.now()+(3*3600+41*60)*1000;
+let tower=[];const TT=['Odd one out','Pattern','Shade hunt','Number sequence'];
+for(let i=0;i<5;i++)tower.push({id:8201+i,by:NAMES[i],type:TT[i%4],L:3+i,status:'solved',solver:NAMES[(i+1)%8]});
+tower.push({id:8206,by:'Lina',type:'Shade hunt',L:7,status:'open',stumped:37,att:49,pw:0.03});
+const RANKS=[[0,'Rookie'],[10,'Solver'],[25,'Sleuth'],[50,'Architect']];
+const rank=()=>{let i=0;RANKS.forEach((r,k)=>{if(solved>=r[0])i=k});return{i,name:RANKS[i][1],nx:RANKS[i+1]}};
+const crowd=()=>22+0.28*pv,Gd=()=>Math.round((crowd()-33)/8),pf=()=>cl(33/crowd(),0.6,1.4);
+const effL=()=>cl(Math.round(lvl+Gd()),1,10);
+const tp=()=>blocks.reduce((a,b)=>a+b.pend,0);
+const tip=()=>tower[tower.length-1];
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pname='';try{pname=(localStorage.getItem('pc_name')||'').slice(0,16)}catch(e){}
+let oldName=pname;
+const nm=x=>x==='You'?esc(pname):x;
+function welcomeHTML(){return '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:0 6px"><div style="display:flex;justify-content:center"><div class="flt" style="width:84px">'+badgeSVG(hsh('welcome'),'epic',84)+'</div></div><div class="ttl">Puzzle Chain</div><p style="font-size:14px;color:var(--text-secondary);line-height:1.6">A daily brain workout that feels like a game. Quick puzzles train your focus, memory, logic and reflexes. Publish your own and earn badges that are yours forever. What should we call you?</p><input id="nm" maxlength="16" placeholder="Your name" value="'+esc(oldName)+'" style="text-align:center" autocomplete="off"/><p id="nmerr" style="font-size:13px;color:var(--text-danger);min-height:18px"></p><button data-act="start" style="min-height:44px;'+accBtn+'">Start playing</button></div>'}
+function startGame(){const v=(document.getElementById('nm').value||'').trim().slice(0,16);const er=document.getElementById('nmerr');if(!v){er.textContent='Enter a name to continue.';return}pname=v;try{localStorage.setItem('pc_name',pname)}catch(e){}render()}
+const ctrl='display:flex;align-items:center;justify-content:center;gap:6px';
+const accBtn='background:linear-gradient(135deg,#5b8def,#8a63e8);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(110,110,230,.35);font-weight:600';
+const lab=t=>'<p style="font-size:13px;color:var(--text-secondary);margin:16px 0 6px">'+t+'</p>';
+const small=t=>'<p style="font-size:12px;color:var(--text-secondary);margin:6px 0 0;line-height:1.5">'+t+'</p>';
+function genUnseen(L,by,force){let p,g=0,f;const fams=FAM.concat(L>=8?['lights','chase']:[]);do{f=force||pick(fams.filter(x=>x!==last));p=build(f,L);last=f;p.sig=p.reflex?Math.random():hsh(p.type+p.stage+p.opts.map(o=>o.h).join('|'));g++}while(seen.has(p.sig)&&g<10);seen.add(p.sig);
+p.L=L;p.by=by||pick(NAMES);p.id=7000+R(1200);p.fresh=R(8)===0;p.cracked=p.fresh?0:R(200);p.mult=L>=8?3:L>=5?2:1;p.decay=p.fresh?1:Math.max(0.3,1-p.cracked/200);return p}
+const est=p=>Math.max(1,Math.round((5+p.L+3+Math.min(streak,5))*p.mult*p.decay*pf()));
+function mint(k,name,rar,labOnly){serial++;const ts=Date.now();const seed=hsh(pname+k+ts+serial);const b={key:k,name,rar,serial,ts,seed,owner:pname,stamp:hsh(seed+':'+ts).toString(16).slice(0,8)};if(!labOnly){badges.push(b);showBadge(b)}return b}
+function award(k){if(badges.some(b=>b.key===k))return;const d=BD[k];mint(k,d[0],d[1])}
+function showBadge(b){const e=document.getElementById('bd');if(!e)return;e.innerHTML='<div data-act="bdx" style="display:flex;gap:12px;align-items:center;background:var(--bg-accent);border-radius:var(--radius);padding:10px 12px;margin-bottom:10px"><div style="width:64px;flex:none">'+badgeSVG(b.seed,b.rar,64)+'</div><div style="font-size:13px;line-height:1.5"><div style="color:var(--text-accent)">New badge, yours forever</div><div style="font-weight:500;font-size:15px">'+b.name+'</div><div style="color:var(--text-secondary)">'+b.rar+' · #'+String(b.serial).padStart(5,'0')+' · '+dt(b.ts)+'</div></div></div>';clearTimeout(b.t);b.t=setTimeout(()=>{if(e)e.innerHTML=''},9000)}
+function note(m){const e=document.getElementById('nt');if(!e)return;e.innerHTML='<div style="font-size:13px;background:var(--bg-neutral);border-radius:var(--radius);padding:6px 10px;margin-bottom:10px">'+m+'</div>';clearTimeout(noteT);noteT=setTimeout(()=>{e.innerHTML=''},6000)}
+const hdrIn=()=>'<span style="display:flex;align-items:center;gap:4px;font-weight:500"><i class="ti ti-diamond" style="font-size:18px;color:var(--text-accent)" aria-hidden="true"></i>'+shards+'</span><span style="display:flex;align-items:center;gap:4px;font-weight:500"><i class="ti ti-flame" style="font-size:20px;color:var(--text-warning)" aria-hidden="true"></i>'+streak+'</span><span style="font-size:12px;color:var(--text-secondary)">'+esc(pname)+' · Lv '+Math.round(lvl)+'</span>';
+const refreshHdr=()=>{const h=document.getElementById('hdr');if(h)h.innerHTML=hdrIn()};
+const TABS=[['play','ti-puzzle','Play'],['tower','ti-stack-2','Tower'],['boss','ti-swords','Boss'],['me','ti-user','Me']];
+const navIn=()=>TABS.map(t=>'<button data-tab="'+t[0]+'" style="flex:1;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 2px;font-size:11px;'+(tab===t[0]?'background:var(--bg-neutral)':'')+'"><span style="display:flex;align-items:center;gap:3px"><i class="ti '+t[1]+'" style="font-size:18px" aria-hidden="true"></i>'+(t[0]==='me'&&tp()>0?'<span style="background:var(--bg-accent);color:var(--text-accent);font-size:10px;padding:0 5px;border-radius:8px">'+tp()+'</span>':'')+'</span>'+t[2]+'</button>').join('');
+function optBtn(o,attr,i,h,x){return '<button '+attr+'="'+i+'" style="height:'+h+'px;'+ctrl+';padding:'+(o.cell?5:8)+'px;'+(x||'')+'"><div style="'+(o.cell?'flex:1;height:100%':o.t?'':'width:56px;height:56px')+';display:flex;align-items:center;justify-content:center">'+o.h+'</div></button>'}
+
+const SKT={'Odd one out':'Focus','Shade hunt':'Focus','Pattern':'Patterns','Number sequence':'Patterns','Quick logic':'Logic and math','Symbol math':'Logic and math','More or less':'Logic and math','Memory flash':'Memory','Lights out':'Reflex','Light chase':'Reflex'};
+const SKI={'Focus':['ti-eye','Spotting small differences quickly'],'Patterns':['ti-route','Seeing the rule behind a sequence'],'Logic and math':['ti-math-function','Quick reasoning and mental sums'],'Memory':['ti-brain','Holding things in mind for a moment'],'Reflex':['ti-bolt','Reacting fast to a signal']};
+let skills={},maxLv=1,stopFw=null;
+const trainAdd=()=>{const k=SKT[cur&&cur.type];if(k)skills[k]=(skills[k]||0)+1};
+const topSkill=()=>{let b='',n=0;for(const k in skills)if(skills[k]>n){n=skills[k];b=k}return b?b+' ('+n+' puzzles so far)':'every skill a little'};
+function fireworks(cv){const c=cv.getContext&&cv.getContext('2d');if(!c)return null;const W=cv.width=cv.clientWidth||360,H=cv.height=cv.clientHeight||640;const cols=['#f6b73c','#ff6b6b','#5b8def','#8a63e8','#2dd4a0','#ff8fd0','#ffffff'];let ps=[],run=true,t0=performance.now(),lastB=0;
+const burst=()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),col=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<46;i++){const a=Math.PI*2*i/46,v=1.5+Math.random()*3.2;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col,r:2.2})}};
+const conf=()=>{for(let i=0;i<70;i++)ps.push({x:Math.random()*W,y:-10-Math.random()*H*.3,vx:(Math.random()-.5)*1.2,vy:1+Math.random()*2.2,l:1.6,c:cols[Math.floor(Math.random()*cols.length)],r:3.2,sq:1,g:.01})};
+conf();burst();
+function f(now){if(!run)return;c.clearRect(0,0,W,H);if(now-t0<4200&&now-lastB>480){lastB=now;burst()}
+ps=ps.filter(p=>p.l>0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||.045;p.vx*=p.sq?1:.99;p.l-=p.sq?.004:.012;c.globalAlpha=Math.max(0,Math.min(1,p.l));c.fillStyle=p.c;if(p.sq)c.fillRect(p.x,p.y,p.r*1.6,p.r);else{c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}}
+c.globalAlpha=1;requestAnimationFrame(f)}
+requestAnimationFrame(f);return()=>{run=false}}
+function celebrate(c,done){const old=document.getElementById('cel');if(old)old.remove();if(stopFw){stopFw();stopFw=null}const o=document.createElement('div');o.id='cel';
+o.innerHTML='<canvas></canvas><div class="celc"><div class="celi"><i class="ti '+c.icon+'" aria-hidden="true"></i></div><div class="celt">'+c.title+'</div><div class="cels">'+c.sub+'</div><div class="celn"><b><i class="ti ti-target-arrow" aria-hidden="true"></i> What is next</b><br>'+c.next+'</div><div class="celb"><b><i class="ti ti-brain" aria-hidden="true"></i> Brain note</b><br>'+c.brain+'</div><button id="celx">Keep going</button></div>';
+document.getElementById('wrap').appendChild(o);try{stopFw=fireworks(o.querySelector('canvas'))}catch(e){}
+document.getElementById('celx').onclick=()=>{if(stopFw){stopFw();stopFw=null}o.remove();if(done)done()}}
+const rankNext=()=>{const r=rank();return r.nx?'Next rank: <b>'+r.nx[1]+'</b> at '+r.nx[0]+' solves. Only '+(r.nx[0]-solved)+' to go, and harder puzzles pay more shards.':'You are at the top rank. Next goal: take the Tower crown and crack the daily boss.'};
+function celCheck(p){const r=rank();
+if(p.rankUp)return{icon:'ti-trophy',title:'Rank up: '+r.name+'!',sub:solved+' puzzles solved. Your skills are growing.',next:rankNext(),brain:'Your strongest skill so far: '+topSkill()+'. Mixing puzzle types works different parts of your thinking.'};
+if(p.lvUp)return{icon:'ti-arrow-big-up-lines',title:'Level '+Math.round(lvl)+' reached!',sub:'Puzzles just got a little tougher.',next:rankNext(),brain:'Harder puzzles ask you to hold more steps in mind at once. That stretch is the exercise.'};
+if(streak===10||streak===25)return{icon:'ti-flame',title:streak+' in a row!',sub:'Hot streak. Longer streaks pay bigger shards.',next:'Next streak badge at '+(streak===10?25:'50')+'. Keep your calm and keep tapping.',brain:'Staying sharp for '+streak+' puzzles in a row trains sustained concentration.'};
+if(solved===1)return{icon:'ti-sparkles',title:'First puzzle cracked!',sub:'Your first badge is on its way.',next:'Solve 10 puzzles to become a <b>Solver</b>. Every 5 solves opens a chest.',brain:'Each puzzle is a short mental workout: notice, think, decide. A few minutes a day is plenty.'};
+return null}
+function render(){if(!pname){app.innerHTML=welcomeHTML();return}app.innerHTML='<div id="hdr" style="flex:none;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+hdrIn()+'</div><div id="bd" style="flex:none"></div><div id="nt" style="flex:none"></div><div id="screen" style="flex:1;min-height:0;overflow-y:auto;padding-bottom:6px"></div><div id="nav" style="flex:none;display:flex;gap:4px;margin-top:8px;border-top:0.5px solid var(--border);padding-top:8px">'+navIn()+'</div>';
+const s=document.getElementById('screen');
+if(tab==='play'){if(ctx==='play')next();else showCur()}else if(tab==='tower')s.innerHTML=towerHTML();else if(tab==='boss')showBoss();else if(tab==='me')s.innerHTML=meHTML();else s.innerHTML=wizHTML()}
+function go(t){clearInterval(timer);rxClear();if(t!=='play'||ctx==='play')ctx='play';tab=t;render()}
+function puzzleHTML(){const p=cur,pl=ctx==='play';
+const chip=pl?(p.fresh?'Fresh · first crack +20':'Pays ~'+est(p)+' · cracked by '+p.cracked):(ctx==='boss'?'Daily boss · Lv '+p.L:'Crown challenge · Lv '+p.L);
+return '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:12px;color:var(--text-secondary)"><span style="background:var(--bg-accent);color:var(--text-accent);padding:2px 10px;border-radius:var(--radius)">'+p.type+'</span><span>by '+p.by+' · block #'+p.id.toLocaleString()+'</span></div>'+
+'<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:'+(p.fresh||p.mult>1||!pl?'var(--text-warning)':'var(--text-secondary)')+'">'+chip+'</span><span style="color:var(--text-secondary)">'+(pl?'Lv '+p.L+' · chest in '+(5-sinceChest):'Tries left: <span id="tl">'+tries+'</span>')+'</span></div>'+
+(pl&&!p.reflex?'<div style="height:4px;background:var(--bg-neutral);border-radius:2px;overflow:hidden;margin-bottom:12px"><div id="tb" style="height:100%;width:100%;background:var(--fill-accent)"></div></div>':'<div style="height:6px"></div>')+
+'<p style="text-align:center;font-size:16px;margin:0 0 10px">'+p.prompt+'</p><div id="st" style="margin-bottom:12px">'+p.stage+'</div>'+
+'<div id="ob" style="display:grid;grid-template-columns:repeat('+(p.cols||2)+',minmax(0,1fr));gap:10px;'+(p.flash?'visibility:hidden':'')+'">'+p.opts.map((o,i)=>optBtn(o,'data-i',i,o.cell?64:84)).join('')+'</div>'+
+'<p id="fb" style="text-align:center;font-size:14px;min-height:22px;margin:10px 0 0"></p><div id="res"></div>'}
+function playHTML(){return (intro?'<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.6"><div style="font-weight:500;margin-bottom:2px">How you earn</div>Solve puzzles for shards. Publish your own and earn while you are away. Take the crown in the Tower to win a unique badge.<div style="margin-top:6px"><button data-act="intro" style="height:30px;padding:0 12px">Got it</button></div></div>':'')+
+'<div id="ts" style="font-size:13px;color:var(--text-accent);background:var(--bg-accent);border-radius:var(--radius);padding:6px 10px;margin-bottom:10px;'+(tp()>=8?'':'display:none')+'">'+toastTxt()+'</div>'+puzzleHTML()+
+'<div style="display:flex;gap:8px;margin-top:6px">'+(skips>0?'<button data-act="skip" style="flex:1">Skip ('+skips+')</button>':'')+(slots>=3?'<button data-act="make" style="flex:2;'+accBtn+'">Make a puzzle · 20 stake</button>':'')+'</div>'+small('Puzzles never repeat for you. Your level is Lv '+Math.round(lvl)+', and today the crowd shifts difficulty by '+(Gd()>0?'+':'')+Gd()+'.')}
+const toastTxt=()=>'Your blocks earned '+tp()+' shards. Collect in Me.';
+function showCur(){const s=document.getElementById('screen');s.innerHTML=puzzleHTML()+small('Take your time. No timer here.');armFlash()}
+function armFlash(){const me=cur;if(me.reflex){rxInit();return}if(me.flash){setTimeout(()=>{if(cur!==me)return;const st=document.getElementById('st'),ob=document.getElementById('ob');if(!st||!ob)return;st.innerHTML='<p style="text-align:center;color:var(--text-secondary);margin:0">Which order did you see?</p>';ob.style.visibility='visible';if(ctx==='play')startTimer()},2200)}else if(ctx==='play')startTimer()}
+function next(){clearInterval(timer);rxClear();ctx='play';cur=genUnseen(effL());locked=false;const s=document.getElementById('screen');if(!s||tab!=='play')return;s.innerHTML=playHTML();armFlash()}
+function startTimer(){clearInterval(timer);const dur=14000,t0=Date.now();tf=1;timer=setInterval(()=>{const f=1-(Date.now()-t0)/dur;tf=Math.max(0,f);const tb=document.getElementById('tb');if(tb)tb.style.width=tf*100+'%';if(f<=0){clearInterval(timer);timeout()}},100)}
+function fb(t,k){const e=document.getElementById('fb');if(e){e.textContent=t;e.style.color=k==='success'?'var(--text-success)':'var(--text-danger)'}}
+function mark(i,ok){const b=app.querySelector('[data-i="'+i+'"]');if(!b)return;b.style.borderColor=ok?'var(--border-success)':'var(--border-danger)';b.style.background=ok?'var(--bg-success)':'var(--bg-danger)'}
+const showCorrect=()=>cur.opts.forEach((o,i)=>{if(o.ok)mark(i,true)});
+function timeout(){if(locked||ctx!=='play'||tab!=='play')return;locked=true;streak=0;lvl=Math.max(1,lvl-0.4);const pen=Math.min(shards,3);shards-=pen;showCorrect();fb("Time's up. -"+pen+" shards · streak reset.",'danger');refreshHdr();setTimeout(()=>{if(tab==='play'&&ctx==='play')next()},1200)}
+function answerPlay(i){if(locked)return;locked=true;clearInterval(timer);const ok=!!cur.opts[i].ok;mark(i,ok);let d=800;
+let cel=null;if(ok){const r0=rank().i;streak++;best=Math.max(best,streak);solved++;trainAdd();lvl=Math.min(10,lvl+0.25);const lvUp=Math.round(lvl)>maxLv;if(lvUp)maxLv=Math.round(lvl);cel=celCheck({rankUp:rank().i>r0,lvUp});if(slots<3)slots++;sinceChest++;
+const base=5+cur.L+Math.round(tf*5)+Math.min(streak,5);const gain=Math.max(1,Math.round(base*cur.mult*cur.decay*pf()))+(cur.fresh?20:0);shards+=gain;
+let m='+'+gain+' shards'+(cur.mult>1?' · x'+cur.mult:'')+(cur.fresh?' · first crack':'');
+if(sinceChest>=5){const c=10+R(51);shards+=c;sinceChest=0;m+=' · chest +'+c;d=1700}
+fb(m,'success');
+if(solved===1)award('first_solve');if(streak===5)award('streak5');if(streak===10)award('streak10');if(streak===25)award('streak25');
+if(solved===10)award('rank_solver');if(solved===25)award('rank_sleuth');if(solved===50)award('rank_architect');
+if(streak===5||solved===1)d=Math.max(d,1500)}
+else{streak=0;lvl=Math.max(1,lvl-0.4);const pen=Math.min(shards,3);shards-=pen;showCorrect();fb('Missed. -'+pen+' shards · streak reset.','danger');d=1200}
+refreshHdr();setTimeout(()=>{if(tab==='play'&&ctx==='play'){if(cel)celebrate(cel,next);else next()}},d)}
+function answerSp(i){if(locked)return;const ok=!!cur.opts[i].ok;mark(i,ok);
+if(ok){locked=true;finishSp(true)}else{tries--;if(ctx==='boss')boss.tries=tries;const b=app.querySelector('[data-i="'+i+'"]');if(b)b.style.pointerEvents='none';const tl=document.getElementById('tl');if(tl)tl.textContent=tries;if(tries<=0){locked=true;showCorrect();finishSp(false)}else fb('Not it. Try again.','danger')}}
+function finishSp(win){const r=document.getElementById('res');const why='<p style="font-size:13px;color:var(--text-secondary);margin:6px 0 8px">'+cur.why+'</p>';const pct=8+R(23);let h;
+if(ctx==='boss'){if(win){shards+=60;bossProg=Math.min(100,bossProg+5);boss.st='won';award('boss');trainAdd();setTimeout(()=>celebrate({icon:'ti-swords',title:'Boss cracked!',sub:'+60 shards and a boss badge.',next:'A new boss arrives tomorrow. Meanwhile, challenge the Tower and try to take the crown.',brain:'Boss puzzles mix quick reactions with calm thinking. That is the toughest workout in the game.'}),500);h='<p style="font-weight:500;color:var(--text-success);margin:8px 0 0">Boss cracked. +60 shards</p>'+why}else{boss.st='lost';h='<p style="font-weight:500;color:var(--text-danger);margin:8px 0 0">'+(cur.reflex?'Boss survived this time.':'Boss survived. The answer is highlighted.')+'</p>'+why+'<p style="font-size:13px;margin:0 0 8px">'+pct+'% of players cracked this one.</p>'}
+h+='<button data-act="bdone" style="width:100%">Continue</button>'}
+else{const t=tower.find(x=>x.id===crownTip);if(win&&t&&t.status==='open'){t.status='solved';t.solver='You';shards+=40;crownWon=true;award('crown');trainAdd();setTimeout(()=>celebrate({icon:'ti-crown',title:'Crown taken!',sub:'+40 shards. You cracked the block.',next:'Now place your own block on top. Others must crack it to take your crown, and you earn royalties meanwhile.',brain:'Designing a puzzle is a different workout: you have to think like the solver.'}),500);h='<p style="font-weight:500;color:var(--text-success);margin:8px 0 0">You cracked '+t.by+"'s block. +40 shards</p>"+why+'<button data-act="cdone" style="width:100%;'+accBtn+'">Place your block on top</button>'}
+else if(win){h='<p style="margin:8px 0">Correct, but someone cracked it first.</p>'+why+'<button data-act="cdone" style="width:100%">Back to the Tower</button>'}
+else{if(t)t.stumped++;h='<p style="font-weight:500;color:var(--text-danger);margin:8px 0 0">Not this time. You are now counted as stumped.</p>'+why+'<button data-act="cdone" style="width:100%">Back to the Tower</button>'}}
+if(r)r.innerHTML=h;refreshHdr()}
+let rxT=[],rx=null;
+function rxClear(){rxT.forEach(clearTimeout);rxT=[];rx=null}
+function rxLater(f,ms){rxT.push(setTimeout(f,ms))}
+function rxSt(h){const st=document.getElementById('st');if(st)st.innerHTML=h;return !!st}
+function lightsHTML(on,label,sub){let l='';for(let i=0;i<5;i++)l+='<div style="width:34px;height:34px;border-radius:50%;background:'+(i<on?'#E24B4A':'var(--bg-neutral)')+';border:0.5px solid var(--border-strong)"></div>';
+return '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px">'+l+'</div><button data-rx="pad" style="width:100%;height:110px;font-size:18px;font-weight:500;'+ctrl+'">'+label+'</button><p style="text-align:center;font-size:13px;color:var(--text-secondary);margin:8px 0 0;min-height:20px">'+(sub||'')+'</p>'}
+function chaseHTML(hits,total,lit,msg,start){let g='';for(let i=0;i<9;i++)g+='<button data-rx="c'+i+'" style="height:64px;padding:0;'+(i===lit?'background:#1D9E75;border-color:#1D9E75':'')+'"></button>';
+return '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:8px"><span>Hits '+hits+' / '+total+'</span><span>'+msg+'</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+g+'</div>'+(start?'<button data-rx="start" style="width:100%;margin-top:10px;'+accBtn+'">Start</button>':'')}
+function rxInit(){rxClear();if(cur.reflex==='lights'){rx={m:'idle'};rxSt(lightsHTML(0,'Tap to start','Keep your thumb on the button.'))}else{rx={m:'idle',hits:0,miss:0,i:0,lit:-1,rts:[]};rxSt(chaseHTML(0,cur.n,-1,'Ready?',1))}}
+function rxClick(k){if(!rx||!cur||!cur.reflex)return;
+if(cur.reflex==='lights'){
+if(rx.m==='idle'){rx.m='seq';rxSt(lightsHTML(0,'Wait for it…','Lights are coming on.'));for(let i=1;i<=5;i++)rxLater(()=>{if(rx&&rx.m==='seq')rxSt(lightsHTML(i,'Wait for it…','Do not tap yet.'))},i*650);
+rxLater(()=>{if(rx&&rx.m==='seq'){rx.m='go';rx.t0=performance.now();rxSt(lightsHTML(0,'TAP!',''))}},5*650+800+R(1700));return}
+if(rx.m==='seq'){rxClear();rx={m:'done'};rxSt(lightsHTML(5,'False start','You tapped before the lights went out.'));rxLater(()=>reflexDone(false,0),1000);return}
+if(rx.m==='go'){const rt=Math.round(performance.now()-rx.t0);rx.m='done';const ok=rt<=cur.lim;rxSt(lightsHTML(0,rt+' ms',ok?'Fast enough.':'Too slow. Needed under '+cur.lim+' ms.'));rxLater(()=>reflexDone(ok,ok?cl(1-rt/cur.lim,0.1,1):0),1000)}return}
+if(rx.m==='idle'&&k==='start'){rx.m='run';rxSt(chaseHTML(0,cur.n,-1,'Go',0));rxLater(chaseNext,600);return}
+if(rx.m!=='run'||k==='start')return;
+if(rx.lit<0)return;
+if(k==='c'+rx.lit){rx.hits++;rx.rts.push(performance.now()-rx.t0);rx.lit=-1;rxSt(chaseHTML(rx.hits,cur.n,-1,'Nice',0));rxLater(chaseNext,150)}
+else{rx.miss++;rxSt(chaseHTML(rx.hits,cur.n,rx.lit,'Wrong pad',0))}}
+function chaseNext(){if(!rx||rx.m!=='run')return;if(rx.i>=cur.n){const ok=rx.hits>=cur.n-2;const avg=rx.rts.length?rx.rts.reduce((a,b)=>a+b,0)/rx.rts.length:cur.dur;rx.m='done';rxSt(chaseHTML(rx.hits,cur.n,-1,ok?'Done':'Not enough',0));rxLater(()=>reflexDone(ok,ok?cl(1-avg/cur.dur,0.1,1):0),900);return}
+let l;do{l=R(9)}while(l===rx.lit);rx.lit=l;rx.i++;rx.t0=performance.now();const id=rx.i;rxSt(chaseHTML(rx.hits,cur.n,l,'Tap it',0));
+rxLater(()=>{if(rx&&rx.m==='run'&&rx.lit===l&&rx.i===id){rx.miss++;rx.lit=-1;rxSt(chaseHTML(rx.hits,cur.n,-1,'Missed',0));rxLater(chaseNext,200)}},cur.dur)}
+function reflexDone(ok,tfv){if(ctx==='practice'){const r=document.getElementById('res');if(r)r.innerHTML='<p style="font-weight:500;color:'+(ok?'var(--text-success)':'var(--text-danger)')+';margin:8px 0">'+(ok?'Passed. In a real run this pays shards.':'Not this time.')+'</p><p style="font-size:13px;color:var(--text-secondary);margin:0 0 8px">'+cur.why+'</p><div style="display:flex;gap:8px"><button data-act="prac" data-v="'+cur.reflex+'" style="flex:1">Try again</button><button data-act="bdone" style="flex:1">Back</button></div>';return}
+tf=tfv;cur.opts=[{ok:ok?1:0}];locked=false;if(ctx==='play')answerPlay(0);else answerSp(0);if(ctx!=='play'&&!locked&&cur.reflex)rxLater(rxInit,900)}
+function pracHTML(){const p=cur;return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-secondary)"><span style="background:var(--bg-accent);color:var(--text-accent);padding:2px 10px;border-radius:var(--radius)">'+p.type+'</span><span>Warm-up · no reward</span></div><p style="text-align:center;font-size:16px;margin:10px 0">'+p.prompt+'</p><div id="st" style="margin-bottom:12px"></div><div id="res"></div>'}
+function towerHTML(){const t=tip();const mine=t.by==='You';
+let top;
+if(t.status==='solved'&&t.solver==='You')top='<div style="border:2px solid var(--fill-accent);border-radius:12px;padding:12px;margin-bottom:12px"><div style="font-weight:500;margin-bottom:4px">You cracked block #'+t.id+'</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">The crown is yours once you place the next block on top.</div><button data-act="place" style="width:100%;'+accBtn+'">Place your block</button></div>';
+else top='<div style="border:2px solid var(--fill-accent);border-radius:12px;padding:12px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="display:flex;align-items:center;gap:6px;font-weight:500"><i class="ti ti-crown" style="font-size:20px;color:var(--text-warning)" aria-hidden="true"></i>'+(mine?'You hold the crown':nm(t.by)+' holds the crown')+'</span><span style="font-size:12px;color:var(--text-secondary)">Lv '+t.L+'</span></div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">Block #'+t.id+' · '+t.type+' · '+t.stumped+' players stumped and counting</div>'+(mine?'<div style="font-size:13px">Stay on top until someone cracks it.</div>':'<button data-act="crown" style="width:100%;'+accBtn+'">Take the crown (2 tries)</button>')+'</div>';
+const rows=tower.slice(0,-1).slice(-6).reverse().map(b=>'<div style="display:flex;justify-content:space-between;align-items:center;border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px;font-size:13px"><span><span style="font-weight:500">#'+b.id+'</span> '+nm(b.by)+' · '+b.type+'</span><span style="color:var(--text-secondary)">cracked by '+b.solver+'</span></div>').join('');
+return '<p style="font-size:13px;color:var(--text-secondary);margin:0 0 10px;line-height:1.5">Every block is a puzzle carved by its creator. Crack the top block to take the crown, then place the next one. Blocks marked Practice bot are samples. Real players appear once the online version opens.</p>'+top+'<p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">Chain below the crown</p>'+rows}
+function startCrown(){const t=tip();clearInterval(timer);crownWon=false;crownTip=t.id;tab='play';ctx='crown';tries=2;cur=genUnseen(Math.min(t.L,effL()+3),t.by);cur.id=t.id;locked=false;render()}
+function showBoss(){document.getElementById('screen').innerHTML=bossHTML();if(boss.st==='active')armFlash()}
+function bossHTML(){let body;
+if(boss.st==='idle')body='<p style="font-size:14px;margin:0 0 6px">One hard puzzle for everyone, set a little above your level. You get 3 tries and no timer.</p>'+small('If you miss all 3, the game shows the answer, why it works, and how many players cracked it. A boss you have seen never comes back. Some bosses test reflexes, like an F1 start.')+'<button data-act="bstart" style="width:100%;margin:10px 0 12px;'+accBtn+'">Challenge the boss</button><p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">Reflex warm-up, no reward</p><div style="display:flex;gap:8px"><button data-act="prac" data-v="lights" style="flex:1">Lights out</button><button data-act="prac" data-v="chase" style="flex:1">Light chase</button></div>';
+else if(boss.st==='active'){ctx='boss';cur=boss.p;tries=boss.tries;locked=false;body=puzzleHTML()}
+else if(boss.st==='won')body='<p style="font-size:15px;font-weight:500;color:var(--text-success);margin:0 0 6px">Boss cracked. +60 shards</p>'+(bossProg>=100&&!boss.claimed?'<button data-act="bclaim" style="width:100%;'+accBtn+'">Claim community chest · 100 shards</button>':boss.claimed?'<p style="font-size:14px;color:var(--text-secondary);margin:0">Community chest claimed. New boss tomorrow.</p>':'<p style="font-size:14px;color:var(--text-secondary);margin:0">Fill the bar to unlock the community chest.</p>')+'<button data-act="brep" style="width:100%;margin-top:10px">New boss (demo only)</button>';
+else body='<p style="font-size:15px;margin:0 0 8px">The boss survived. Come back tomorrow.</p><button data-act="brep" style="width:100%">New boss (demo only)</button>';
+return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-weight:500">Daily boss</span><span style="font-size:13px;color:var(--text-secondary)">Ends in <span id="bt">'+fmt(bossEnd-Date.now())+'</span></span></div>'+
+'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Community cracks</span><span id="bpt" style="color:var(--text-secondary)">'+bossProg+' / 100</span></div><div style="height:8px;background:var(--bg-neutral);border-radius:4px;overflow:hidden;margin-bottom:6px"><div id="bp" style="height:100%;width:'+bossProg+'%;background:var(--fill-accent)"></div></div><p style="font-size:12px;color:var(--text-secondary);margin:0 0 14px">Fill the bar and everyone who cracked it shares a chest.</p>'+body}
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+let wz;
+function wzInit(dest){wz={step:1,tpl:'',dest,odd:{g:{sh:'circle',c:P[0]},o:{sh:'circle',c:P[1]}},shade:{h:0,diff:12,pos:4},seq:{a:2,d:3,rule:'add'},p:null,passed:false,L:3}}
+function wzBuild(){const t=wz.tpl;let p,L;
+if(t==='odd'){const g=wz.odd.g,o=wz.odd.o;const m=S(g.sh,g.c);p={type:'Odd one out',prompt:"Tap the one that doesn't match",stage:'',opts:shuf([{h:m},{h:m},{h:m},{h:S(o.sh,o.c),ok:1}])};L=g.sh!==o.sh?3:5}
+else if(t==='shade'){const s=wz.shade;const base='hsl('+HUES[s.h]+',58%,50%)',od='hsl('+HUES[s.h]+',58%,'+(50+s.diff)+'%)';p={type:'Shade hunt',prompt:'Tap the odd shade',stage:'',cols:3,opts:Array.from({length:9},(_,i)=>({h:'<div style="width:100%;height:100%;border-radius:8px;background:'+(i===s.pos?od:base)+'"></div>',cell:1,ok:i===s.pos?1:0}))};L=cl(Math.round(11-s.diff/2),1,10)}
+else{const q=wz.seq;const d=q.rule==='mul'?cl(q.d,2,3):q.d;const a=q.a;const s=q.rule==='mul'?[a,a*d,a*d*d,a*d*d*d]:[a,a+d,a+2*d,a+3*d];const ans=q.rule==='mul'?a*d*d*d*d:a+4*d;p={type:'Number sequence',prompt:'Which number comes next?',stage:row(s.map(nbox).concat([qbox])),opts:numOpts(ans)};L=q.rule==='mul'?5:2}
+wz.p=p;wz.L=L}
+const wzErr=m=>{const e=document.getElementById('err');if(e)e.textContent=m};
+function wzChip(a,v,sel,inner){return '<button data-act="'+a+'" data-v="'+v+'" style="width:44px;height:44px;padding:4px;'+(sel?'border:2px solid var(--fill-accent)':'')+'"><div style="width:30px;height:30px;margin:0 auto">'+inner+'</div></button>'}
+function wzTpl(k,ic,t,s){return '<button data-act="wt" data-v="'+k+'" style="width:100%;height:auto;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;text-align:left"><i class="ti '+ic+'" style="font-size:24px;color:var(--text-accent)" aria-hidden="true"></i><span><span style="display:block;font-weight:500">'+t+'</span><span style="display:block;font-size:12px;color:var(--text-secondary)">'+s+'</span></span></button>'}
+function stepper(l,v,a){return '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:14px">'+l+'</span><span style="display:flex;align-items:center;gap:10px"><button data-act="'+a+'-" style="width:36px;height:36px;padding:0">−</button><span style="min-width:24px;text-align:center;font-weight:500">'+v+'</span><button data-act="'+a+'+" style="width:36px;height:36px;padding:0">+</button></span></div>'}
+function wizHTML(){const hd='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-weight:500">Make a puzzle</span><span style="font-size:12px;color:var(--text-secondary)">Step '+wz.step+' of 3 · stake 20</span></div>';
+const err='<p id="err" style="font-size:13px;color:var(--text-danger);min-height:18px;margin:6px 0 8px"></p>';
+if(wz.step===1)return hd+'<p style="font-size:14px;color:var(--text-secondary);margin:0 0 10px">Pick a style. You only tap, the game does the rest.</p>'+wzTpl('odd','ti-shapes','Odd one out','Hide one shape that differs')+wzTpl('shade','ti-color-swatch','Shade hunt','Hide one slightly different tile')+wzTpl('seq','ti-123','Number sequence','Pick a rule, players find the next number')+'<button data-act="cancel" style="width:100%;margin-top:4px">Not now</button>';
+const nav='<div style="display:flex;gap:8px"><button data-act="wb" style="flex:1">Back</button><button data-act="wn" style="flex:2;'+accBtn+'">Next</button></div>';
+if(wz.step===2){let b='';
+if(wz.tpl==='odd'){const g=wz.odd.g,o=wz.odd.o;const sw=c=>'<span style="display:block;width:100%;height:100%;border-radius:50%;background:'+c+'"></span>';
+const prev='<div style="display:grid;grid-template-columns:repeat(2,56px);gap:8px;justify-content:center;margin:0 0 12px">'+[S(g.sh,g.c),S(g.sh,g.c),S(g.sh,g.c),S(o.sh,o.c)].map(h=>'<div style="width:56px;height:56px">'+h+'</div>').join('')+'</div>';
+const sec=(t,a,c,x)=>'<p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">'+t+'</p><div style="display:flex;gap:6px;margin-bottom:6px">'+SH.map(s=>wzChip(a,s,x.sh===s,S(s,x.c))).join('')+'</div><div style="display:flex;gap:6px;margin-bottom:12px">'+P.map(q=>wzChip(c,q,x.c===q,sw(q))).join('')+'</div>';
+b=prev+sec('Three of these','gs','gc',g)+sec('One odd one','os','oc',o)}
+else if(wz.tpl==='shade'){const s=wz.shade;b='<p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">Pick a color</p><div style="display:flex;gap:6px;margin-bottom:12px">'+HUES.map((h,i)=>wzChip('wh',i,s.h===i,'<span style="display:block;width:100%;height:100%;border-radius:50%;background:hsl('+h+',58%,50%)"></span>')).join('')+'</div>'+
+'<p style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">Tap the tile to hide the odd one</p><div style="display:grid;grid-template-columns:repeat(3,44px);gap:6px;justify-content:center;margin-bottom:12px">'+Array.from({length:9},(_,i)=>'<button data-act="wp" data-v="'+i+'" style="width:44px;height:44px;padding:4px;'+(i===s.pos?'border:2px solid var(--fill-accent)':'')+'"><div style="width:100%;height:100%;border-radius:6px;background:hsl('+HUES[s.h]+',58%,'+(i===s.pos?50+s.diff:50)+'%)"></div></button>').join('')+'</div>'+
+'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:12px;color:var(--text-secondary)">Hard</span><input id="wd" type="range" min="4" max="20" step="1" value="'+s.diff+'" style="flex:1"/><span style="font-size:12px;color:var(--text-secondary)">Easy</span></div>'}
+else{const q=wz.seq;const d=q.rule==='mul'?cl(q.d,2,3):q.d;const a=q.a;const s=q.rule==='mul'?[a,a*d,a*d*d]:[a,a+d,a+2*d];
+b='<div style="display:flex;gap:6px;margin-bottom:12px"><button data-act="wr" data-v="add" style="flex:1;'+(q.rule==='add'?'border:2px solid var(--fill-accent)':'')+'">Adds each time</button><button data-act="wr" data-v="mul" style="flex:1;'+(q.rule==='mul'?'border:2px solid var(--fill-accent)':'')+'">Multiplies</button></div>'+stepper('Start',a,'wa')+stepper(q.rule==='mul'?'Multiply by':'Add',d,'wd')+'<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px;text-align:center;font-size:18px;margin-bottom:6px">'+s.join(', ')+', …</div>'}
+return hd+b+err+nav}
+wzBuild();
+return hd+'<p style="font-size:14px;margin:0 0 8px">Solve your own puzzle once. This proves it is fair.</p>'+
+(wz.p.stage?'<div style="margin-bottom:10px">'+wz.p.stage+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat('+(wz.p.cols||2)+',minmax(0,1fr));gap:10px">'+wz.p.opts.map((o,i)=>optBtn(o,'data-wt',i,o.cell?64:84)).join('')+'</div>'+
+'<p id="wr" style="font-size:14px;text-align:center;min-height:22px;margin:10px 0 0;color:'+(wz.passed?'var(--text-success)':'var(--text-secondary)')+'">'+(wz.passed?'Fair and solvable. Nice.':'')+'</p>'+
+'<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px;font-size:13px;margin:8px 0">Estimated level: Lv '+wz.L+'. About '+Math.max(10,95-wz.L*9)+'% of players should crack it.</div>'+err+'<div style="display:flex;gap:8px"><button data-act="wb" style="flex:1">Back</button><button data-act="wpub" style="flex:2;'+accBtn+'">Publish for 20</button></div>'}
+function wizPub(){if(!wz.passed){wzErr('Solve your puzzle first to prove it is fair.');return}if(shards<20){wzErr('You need 20 shards. Keep solving.');return}
+shards-=20;slots=0;const L=wz.L;const pw=cl(0.85-0.07*L,0.15,0.8);const name=({odd:'Odd one out',shade:'Shade hunt',seq:'Number sequence'})[wz.tpl];
+if(wz.dest==='tower'){tower.push({id:8201+tower.length,by:'You',type:name,L,status:'open',stumped:0,att:0,pw:pw*0.12});go('tower');note('Your block is on top of the Tower. You hold the crown.')}
+else{blocks.push({id:8300+blocks.length,type:name,L,att:0,crk:0,stm:0,pend:0,earned:0,pw});go('me');note('Published. It earns shards while you play.')}
+award('first_block');refreshHdr()}
+function blocksHTML(){if(!blocks.length)return '<p style="font-size:14px;color:var(--text-secondary);margin:0">Solve 3 puzzles to unlock a block slot. Blocks you publish earn shards while you play.</p>';
+const all=tp()>0?'<button data-act="cAll" style="width:100%;margin-bottom:8px;'+accBtn+'">Collect '+tp()+' shards</button>':'';
+return all+blocks.slice().reverse().map(b=>'<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px;font-size:13px"><div style="display:flex;justify-content:space-between"><span style="font-weight:500">Block #'+b.id+' · '+b.type+'</span><span style="color:var(--text-secondary)">Lv '+b.L+'</span></div><div style="color:var(--text-secondary);margin-top:4px">Tried '+b.att+' · Stumped '+b.stm+' · Earned '+b.earned+'</div>'+(b.pend>0?'<button data-act="c" data-v="'+b.id+'" style="margin-top:6px;width:100%;height:32px">Collect '+b.pend+'</button>':'')+'</div>').join('')}
+function bCard(b){return '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center"><div style="width:64px;margin:0 auto 6px">'+badgeSVG(b.seed,b.rar,64)+'</div><div style="font-size:13px;font-weight:500;margin-bottom:2px">'+b.name+'</div>'+pill(b.rar)+'<div style="font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.6">#'+String(b.serial).padStart(5,'0')+'<br>'+dt(b.ts)+'<br>stamp '+b.stamp+(b.owner?'<br>earned by '+esc(b.owner):'')+'</div></div>'}
+function shelfHTML(){if(!badges.length)return '<p style="font-size:14px;color:var(--text-secondary);margin:0">Solve a puzzle to earn your first badge.</p>';return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+badges.slice().reverse().map(bCard).join('')+'</div>'}
+function dialHTML(){return '<div id="dl" style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px;font-size:13px;line-height:1.7"><div>Players online <b style="font-weight:500">'+Math.round(1000*Math.pow(10,pv/50)).toLocaleString()+'</b></div><div>Crowd solve rate <b style="font-weight:500">'+Math.round(crowd())+'%</b> · target 33%</div><div>Puzzle difficulty shift <b style="font-weight:500">'+(Gd()>0?'+':'')+Gd()+'</b></div><div>Shards per solve <b style="font-weight:500">x'+pf().toFixed(2)+'</b></div></div>'}
+function gymHTML(){const mx=Math.max(5,...Object.values(skills));return Object.keys(SKI).map(k=>{const n=skills[k]||0;return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><i class="ti '+SKI[k][0]+'" style="font-size:20px;color:var(--text-pro);width:22px" aria-hidden="true"></i><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">'+k+'</span><span style="color:var(--text-secondary)">'+n+'</span></div><div style="height:6px;background:var(--bg-neutral);border-radius:3px;overflow:hidden;margin:3px 0"><div style="height:100%;width:'+Math.round(n/mx*100)+'%;background:linear-gradient(90deg,#5b8def,#8a63e8);border-radius:3px"></div></div><div style="font-size:11px;color:var(--text-secondary)">'+SKI[k][1]+'</div></div></div>'}).join('')+small('Each puzzle type exercises a different mental skill. It is a fun daily workout, not a medical treatment.')}
+function meHTML(){const r=rank();const pr=r.nx?cl((solved-RANKS[r.i][0])/(r.nx[0]-RANKS[r.i][0])*100,0,100):100;const met=(l,v)=>'<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px"><div style="font-size:12px;color:var(--text-secondary)">'+l+'</div><div style="font-size:22px;font-weight:500">'+v+'</div></div>';
+return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:20px;font-weight:500">'+esc(pname)+'</div><button data-act="rename" style="min-height:30px;font-size:13px">Change name</button></div>'+'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:500">'+r.name+'</span><span style="color:var(--text-secondary)">'+(r.nx?(r.nx[0]-solved)+' solves to '+r.nx[1]:'Top rank')+'</span></div><div style="height:6px;background:var(--bg-neutral);border-radius:3px;overflow:hidden;margin-bottom:12px"><div style="height:100%;width:'+pr+'%;background:var(--fill-accent)"></div></div>'+
+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+met('Solved',solved)+met('Your level','Lv '+Math.round(lvl))+'</div>'+
+lab('Brain gym · skills you have trained')+gymHTML()+
+lab('Trophy shelf · badges can be earned, never bought or sold')+'<div id="sh">'+shelfHTML()+'</div>'+
+lab('My blocks')+'<div id="bl">'+blocksHTML()+'</div>'+
+lab('How the game balances itself')+'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:12px;color:var(--text-secondary)">Few players</span><input id="pl" type="range" min="0" max="100" step="1" value="'+pv+'" style="flex:1"/><span style="font-size:12px;color:var(--text-secondary)">Many</span></div>'+dialHTML()+small('More players means a stronger crowd. The game then makes new puzzles harder and pays a little less per solve, so shards stay scarce.')+
+lab('Badge lab · see how each badge is unique')+'<div style="display:flex;gap:8px;margin-bottom:8px"><select id="labr" style="flex:1"><option>common</option><option>rare</option><option>epic</option><option>legendary</option></select><button data-act="lab" style="flex:1">Forge a badge</button></div><div id="lb">'+(labB?'<div style="max-width:170px;margin:0 auto">'+bCard(labB)+'</div>'+small('Forged just now. Forge again and every one comes out different, because the time and serial number change.'):'')+'</div>'+
+lab('Shop')+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:14px">3 skips</div><div style="font-size:12px;color:var(--text-secondary)">Dodge a puzzle, keep your streak</div></div><button data-act="sk" style="height:34px;'+ctrl+'"><i class="ti ti-diamond" style="font-size:15px" aria-hidden="true"></i>25</button></div><p id="er" style="font-size:13px;color:var(--text-danger);min-height:18px;margin:6px 0 0"></p>'}
+app.addEventListener('input',e=>{const t=e.target;
+if(t.id==='pl'){pv=+t.value;const d=document.getElementById('dl');if(d)d.outerHTML=dialHTML()}
+if(t.id==='wd'&&wz){wz.shade.diff=+t.value;const sel=app.querySelector('[data-act="wp"][data-v="'+wz.shade.pos+'"] div');if(sel)sel.style.background='hsl('+HUES[wz.shade.h]+',58%,'+(50+wz.shade.diff)+'%)'}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')startGame()});
+app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-rx]');if(b){e.preventDefault();rxClick(b.dataset.rx)}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');const bd=e.target.closest('[data-act="bdx"]');
+if(bd&&!b){document.getElementById('bd').innerHTML='';return}
+if(!b)return;const d=b.dataset;
+if(d.tab)return go(d.tab);
+if(d.i!==undefined)return ctx==='play'?answerPlay(+d.i):answerSp(+d.i);
+if(d.wt!==undefined){const o=wz.p.opts[+d.wt];if(o.ok){wz.passed=true;document.getElementById('screen').innerHTML=wizHTML()}else{const w=document.getElementById('wr');if(w){w.textContent='That is not the answer. Go back and check your puzzle.';w.style.color='var(--text-danger)'}}return}
+const a=d.act;if(!a)return;const sc=()=>document.getElementById('screen');
+if(a==='start')return startGame();
+if(a==='rename'){oldName=pname;pname='';return render()}
+if(a==='intro'){intro=false;return next()}
+if(a==='skip'){if(skips>0&&!locked){skips--;next()}return}
+if(a==='make'){clearInterval(timer);wzInit('blocks');tab='make';return render()}
+if(a==='place'){wzInit('tower');tab='make';return render()}
+if(a==='cancel')return go('play');
+if(a==='crown')return startCrown();
+if(a==='cdone'){if(crownWon){crownWon=false;wzInit('tower');tab='make';ctx='play';return render()}return go('tower')}
+if(a==='wt'){wz.tpl=d.v;wz.step=2;return sc().innerHTML=wizHTML()}
+if(a==='wb'){wz.step=Math.max(1,wz.step-1);wz.passed=false;return sc().innerHTML=wizHTML()}
+if(a==='wn'){if(wz.tpl==='odd'&&wz.odd.g.sh===wz.odd.o.sh&&wz.odd.g.c===wz.odd.o.c){return wzErr('Make the odd one differ from the group.')}wz.step=3;wz.passed=false;return sc().innerHTML=wizHTML()}
+if(a==='wpub')return wizPub();
+if(a==='gs'||a==='gc'||a==='os'||a==='oc'){const k=a[0]==='g'?'g':'o';wz.odd[k][a[1]==='s'?'sh':'c']=d.v;return sc().innerHTML=wizHTML()}
+if(a==='wh'){wz.shade.h=+d.v;return sc().innerHTML=wizHTML()}
+if(a==='wp'){wz.shade.pos=+d.v;return sc().innerHTML=wizHTML()}
+if(a==='wr'){wz.seq.rule=d.v;return sc().innerHTML=wizHTML()}
+if(a==='wa+'||a==='wa-'){wz.seq.a=cl(wz.seq.a+(a==='wa+'?1:-1),1,9);return sc().innerHTML=wizHTML()}
+if(a==='wd+'||a==='wd-'){wz.seq.d=cl(wz.seq.d+(a==='wd+'?1:-1),2,9);return sc().innerHTML=wizHTML()}
+if(a==='c'){const bl=blocks.find(x=>x.id==d.v);if(bl){shards+=bl.pend;bl.earned+=bl.pend;bl.pend=0}}
+if(a==='cAll'){blocks.forEach(x=>{shards+=x.pend;x.earned+=x.pend;x.pend=0})}
+if(a==='c'||a==='cAll'){refreshHdr();document.getElementById('bl').innerHTML=blocksHTML();document.getElementById('nav').innerHTML=navIn();return}
+if(a==='sk'){const er=document.getElementById('er');if(shards<25){er.textContent='You need 25 shards.';return}shards-=25;skips+=3;refreshHdr();er.style.color='var(--text-success)';er.textContent='Added 3 skips. Use them on the Play tab.';return}
+if(a==='lab'){const rr=document.getElementById('labr').value;labB=mint('lab'+Date.now(),'Sample badge',rr,true);document.getElementById('lb').innerHTML='<div style="max-width:170px;margin:0 auto">'+bCard(labB)+'</div>'+small('Forged just now. Forge again and every one comes out different, because the time and serial number change.');return}
+if(a==='prac'){clearInterval(timer);rxClear();ctx='practice';cur=d.v==='lights'?gLights(8):gChase(8);cur.by='You';cur.id=0;sc().innerHTML=pracHTML();rxInit();return}
+if(a==='bstart'){boss={st:'active',tries:3,p:genUnseen(Math.min(10,effL()+2),'Community',R(2)?pick(['lights','chase']):null),claimed:false};boss.p.id=9001;return showBoss()}
+if(a==='bdone'){ctx='play';rxClear();return showBoss()}
+if(a==='bclaim'){shards+=100;boss.claimed=true;refreshHdr();return showBoss()}
+if(a==='brep'){boss={st:'idle',tries:3,p:null,claimed:false};return showBoss()}});
+setInterval(()=>{tk++;
+if(tk%2===0){blocks.forEach(b=>{const n=1+R(3);for(let i=0;i<n;i++){b.att++;if(Math.random()<b.pw){b.crk++;b.pend+=1}else{b.stm++;b.pend+=3}}});
+const t=tip();if(t.status==='open'){const n=1+R(3);for(let i=0;i<n&&t.status==='open';i++){t.att++;if(Math.random()<t.pw){const nm=pick(NAMES);t.status='solved';t.solver=nm;
+if(t.by==='You'){note(nm+' cracked your block after '+t.stumped+' stumped. The crown passes on.')}
+tower.push({id:8201+tower.length,by:nm,type:pick(TT),L:Math.min(10,t.L+R(2)),status:'open',stumped:0,att:0,pw:0.03+R(4)*0.01})}else{t.stumped++;if(t.by==='You'&&t.stumped>=10)award('hard')}}}}
+let full=false;if(tk%3===0&&bossProg<100){bossProg++;full=bossProg>=100}
+const nv=document.getElementById('nav');if(nv)nv.innerHTML=navIn();
+if(tab==='play'){const t=document.getElementById('ts');if(t){t.textContent=toastTxt();t.style.display=tp()>=8?'':'none'}}
+if(tab==='me'){const bl=document.getElementById('bl');if(bl)bl.innerHTML=blocksHTML();const sh=document.getElementById('sh');if(sh)sh.innerHTML=shelfHTML()}
+if(tab==='tower'&&tk%2===0){const s=document.getElementById('screen');if(s)s.innerHTML=towerHTML()}
+if(tab==='boss'){if(full&&boss.st==='won'){showBoss()}else{const bt=document.getElementById('bt');if(bt)bt.textContent=fmt(bossEnd-Date.now());const bp=document.getElementById('bp');if(bp)bp.style.width=bossProg+'%';const x=document.getElementById('bpt');if(x)x.textContent=bossProg+' / 100'}}},1000);
+wzInit('blocks');
+render();
+
+</script></body></html>
